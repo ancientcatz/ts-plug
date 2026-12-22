@@ -14,8 +14,8 @@ ts-unplug ts-unplug-proxy: ts-plug
 	ln -sfn ts-plug $(BUILD_DIR)/$@
 
 linux:
-	GOOS=linux GOARCH=arm64 go build -o $(BUILD_DIR)/ts-plug-linux-arm64 ./cmd/ts-plug
-	GOOS=linux GOARCH=amd64 go build -o $(BUILD_DIR)/ts-plug-linux-amd64 ./cmd/ts-plug
+	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o $(BUILD_DIR)/ts-plug-linux-arm64 ./cmd/ts-plug
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o $(BUILD_DIR)/ts-plug-linux-amd64 ./cmd/ts-plug
 
 darwin:
 	GOOS=darwin GOARCH=arm64 go build -o $(BUILD_DIR)/ts-plug-darwin-arm64 ./cmd/ts-plug
