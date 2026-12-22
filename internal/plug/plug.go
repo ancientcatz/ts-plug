@@ -27,6 +27,7 @@ import (
 
 type options struct {
 	node.Options
+	readiness
 	http, https, dns                        *PortMapFlag
 	public                                  bool
 	level                                   slog.Level
@@ -48,6 +49,9 @@ on port 443 forwards to localhost:8080.
 
 Options for sharing a service:`)
 	o.Flags(fs, "tsmultiplug", ".data")
+	fs.StringVar(&o.endpoint, "wait-for-upstream", "", "wait for a 2xx response from this URL before joining the tailnet")
+	fs.DurationVar(&o.period, "wait-for-upstream-period", 2*time.Second, "delay between readiness checks")
+	fs.DurationVar(&o.timeout, "wait-for-upstream-timeout", 0, "maximum startup wait (0 disables the limit)")
 	fs.StringVar(&o.Hostname, "hn", o.Hostname, "alias for --hostname")
 	level := fs.String("log", "info", "log level (debug, info, warn, error)")
 	fs.BoolVar(&o.public, "public", false, "allow public HTTPS access through Funnel")
@@ -64,6 +68,9 @@ Options for sharing a service:`)
 	o.https, httpsOn = listener("https", 443, 8080)
 	o.dns, dnsOn = listener("dns", 53, 53)
 	if err := cli.Parse(fs, args); err != nil {
+		return nil, err
+	}
+	if err := o.readiness.validate(); err != nil {
 		return nil, err
 	}
 	if fs.NArg() == 0 {
@@ -139,6 +146,9 @@ func (prefix childLog) Write(p []byte) (int, error) {
 }
 
 func (o *options) serve(ctx context.Context) error {
+	if err := o.wait(ctx); err != nil {
+		return err
+	}
 	ts, st, err := o.Start(ctx)
 	if err != nil {
 		return err
