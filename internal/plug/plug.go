@@ -44,8 +44,8 @@ on port 443 forwards to localhost:8080.
 
   unplug   Forward a remote HTTP service to localhost
   proxy    Start a SOCKS5 or HTTP proxy
-  version  Print the build version
-  help     Show usage for ts-plug, unplug or proxy
+  version  Print the build version (-V, --version)
+  help     Show usage for ts-plug, unplug or proxy (-h, --help)
 
 Options for sharing a service:`)
 	o.Flags(fs, "tsmultiplug", ".data")
@@ -53,20 +53,20 @@ Options for sharing a service:`)
 	fs.DurationVar(&o.period, "wait-for-upstream-period", 2*time.Second, "delay between readiness checks")
 	fs.DurationVar(&o.timeout, "wait-for-upstream-timeout", 0, "maximum startup wait (0 disables the limit)")
 	fs.StringVar(&o.Hostname, "hn", o.Hostname, "alias for --hostname")
-	level := fs.String("log", "info", "log level (debug, info, warn, error)")
+	level := fs.StringP("log", "l", "info", "log level (debug, info, warn, error)")
 	fs.BoolVar(&o.public, "public", false, "allow public HTTPS access through Funnel")
 	fs.DurationVar(&o.dialTimeout, "dial-timeout", 2*time.Second, "upstream dial timeout (0 disables)")
 	fs.DurationVar(&o.headerTimeout, "response-header-timeout", time.Second, "upstream response header timeout (0 disables)")
 	fs.DurationVar(&o.idleTimeout, "idle-conn-timeout", 0, "idle connection timeout (0 disables)")
-	listener := func(name string, in, out int) (*PortMapFlag, *bool) {
+	listener := func(name, short string, in, out int) (*PortMapFlag, *bool) {
 		ports := NewPortMapFlag(in, out)
-		fs.Var(ports, name+"-port", "port mapping (in:out or port)")
+		fs.VarP(ports, name+"-port", short, "port mapping (in:out or port)")
 		return ports, fs.Bool(name, false, "enable "+strings.ToUpper(name))
 	}
 	var httpOn, httpsOn, dnsOn *bool
-	o.http, httpOn = listener("http", 80, 8080)
-	o.https, httpsOn = listener("https", 443, 8080)
-	o.dns, dnsOn = listener("dns", 53, 53)
+	o.http, httpOn = listener("http", "H", 80, 8080)
+	o.https, httpsOn = listener("https", "S", 443, 8080)
+	o.dns, dnsOn = listener("dns", "N", 53, 53)
 	if err := cli.Parse(fs, args); err != nil {
 		return nil, err
 	}

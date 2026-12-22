@@ -107,7 +107,7 @@ COPY --from=app-builder /app/node_modules ./node_modules
 COPY package*.json ./
 
 # Use ts-plug as entrypoint
-ENTRYPOINT ["ts-plug", "-hostname", "myapp", "-dir", "/var/lib/tsplug", "--"]
+ENTRYPOINT ["ts-plug", "--hostname", "myapp", "--dir", "/var/lib/tsplug", "--"]
 CMD ["npm", "start"]
 ```
 
@@ -126,7 +126,7 @@ COPY package*.json ./
 RUN npm install
 COPY . .
 
-ENTRYPOINT ["ts-plug", "-hostname", "myapp", "-dir", "/var/lib/tsplug", "--"]
+ENTRYPOINT ["ts-plug", "--hostname", "myapp", "--dir", "/var/lib/tsplug", "--"]
 CMD ["npm", "start"]
 ```
 
@@ -148,7 +148,7 @@ Then use it:
 # app.Dockerfile
 FROM myregistry/tsplug-base:latest
 # ... your app setup ...
-ENTRYPOINT ["ts-plug", "-hostname", "myapp", "--"]
+ENTRYPOINT ["ts-plug", "--hostname", "myapp", "--"]
 CMD ["./myapp"]
 ```
 
@@ -166,10 +166,10 @@ RUN chmod +x /usr/local/bin/ts-plug
 
 # Override entrypoint
 ENTRYPOINT ["ts-plug", \
-    "-hostname", "pihole", \
-    "-dir", "/var/lib/tsplug", \
-    "-dns", \
-    "-http", \
+    "--hostname", "pihole", \
+    "--dir", "/var/lib/tsplug", \
+    "--dns", \
+    "--http", \
     "--", \
     "/s6-init"]
 ```
@@ -228,9 +228,9 @@ COPY . .
 
 # Expose via ts-plug
 ENTRYPOINT ["ts-plug", \
-    "-hostname", "webapp", \
-    "-dir", "/var/lib/tsplug", \
-    "-https-port", "443:3000", \
+    "--hostname", "webapp", \
+    "--dir", "/var/lib/tsplug", \
+    "--https-port", "443:3000", \
     "--"]
 CMD ["npm", "start"]
 ```
@@ -264,9 +264,9 @@ COPY . .
 
 # Run with ts-plug
 ENTRYPOINT ["ts-plug", \
-    "-hostname", "api", \
-    "-dir", "/var/lib/tsplug", \
-    "-https-port", "443:5000", \
+    "--hostname", "api", \
+    "--dir", "/var/lib/tsplug", \
+    "--https-port", "443:5000", \
     "--"]
 CMD ["python", "app.py"]
 ```
@@ -286,9 +286,9 @@ COPY dist/ /usr/share/nginx/html/
 
 # Expose via ts-plug
 ENTRYPOINT ["ts-plug", \
-    "-hostname", "website", \
-    "-dir", "/var/lib/tsplug", \
-    "-public", \
+    "--hostname", "website", \
+    "--dir", "/var/lib/tsplug", \
+    "--public", \
     "--"]
 CMD ["nginx", "-g", "daemon off;"]
 ```
@@ -300,7 +300,7 @@ This makes your static site publicly accessible!
 ### Environment-Based Hostname
 
 ```dockerfile
-ENTRYPOINT ["sh", "-c", "exec ts-plug -hostname ${HOSTNAME:-defaultapp} -dir /var/lib/tsplug -- npm start"]
+ENTRYPOINT ["sh", "-c", "exec ts-plug --hostname ${HOSTNAME:-defaultapp} --dir /var/lib/tsplug -- npm start"]
 ```
 
 ```sh
@@ -312,11 +312,11 @@ docker run -e HOSTNAME=myapp-staging myimage
 ```dockerfile
 # Support HTTP, HTTPS, and DNS
 ENTRYPOINT ["ts-plug", \
-    "-hostname", "multiservice", \
-    "-dir", "/var/lib/tsplug", \
-    "-http", \
-    "-https", \
-    "-dns", \
+    "--hostname", "multiservice", \
+    "--dir", "/var/lib/tsplug", \
+    "--http", \
+    "--https", \
+    "--dns", \
     "--"]
 CMD ["./myserver"]
 ```
@@ -325,7 +325,7 @@ CMD ["./myserver"]
 
 ```dockerfile
 ENTRYPOINT ["sh", "-c", \
-    "exec ts-plug -hostname ${HOSTNAME:-app} -dir /var/lib/tsplug ${PUBLIC:+-public} -- npm start"]
+    "exec ts-plug --hostname ${HOSTNAME:-app} --dir /var/lib/tsplug ${PUBLIC:+--public} -- npm start"]
 ```
 
 ```sh
@@ -543,7 +543,7 @@ RUN ls -la /usr/local/bin/ts-plug
 docker run myimage npm start
 
 # Then test with ts-plug
-docker run myimage ts-plug -hostname test -dir /tmp -- npm start
+docker run myimage ts-plug --hostname test --dir /tmp -- npm start
 ```
 
 ### Check Logs
@@ -559,9 +559,9 @@ docker run -e LOG_LEVEL=debug myimage
 Update Dockerfile:
 ```dockerfile
 ENTRYPOINT ["ts-plug", \
-    "-log", "${LOG_LEVEL:-info}", \
-    "-hostname", "myapp", \
-    "-dir", "/var/lib/tsplug", \
+    "--log", "${LOG_LEVEL:-info}", \
+    "--hostname", "myapp", \
+    "--dir", "/var/lib/tsplug", \
     "--"]
 ```
 

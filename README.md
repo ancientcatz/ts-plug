@@ -34,9 +34,27 @@ curl -x http://localhost:8080 http://api.example.ts.net/
 Keep the listeners on loopback unless you control who can reach them.
 The proxy has no client authentication.
 
+## Short flags
+
+Use `-d` for the state directory, `-n` for the hostname and `-D` for tsnet
+debug logging in any mode. Run `ts-plug -V` for the version or add `-h`
+to a command for help.
+
+```sh
+ts-plug -n web -S 443:3000 -l info -- node server.js
+ts-plug unplug -d ./state-api -p8080 api.example.ts.net:8000
+ts-plug proxy -vd ./state-proxy -s localhost:1080 -H localhost:8080
+```
+
+When sharing a service, `-H`, `-S` and `-N` set the HTTP, HTTPS and DNS
+port mappings. In proxy mode, `-H` and `-s` set the HTTP and SOCKS5 listen
+addresses. The last example combines `-v` and `-d`. Use `-vv` to include
+tsnet logs.
+
 ## Existing installations
 
-Single-dash flags still work. The Makefile installs `ts-unplug` and
+Use two dashes for long names. Replace `-hostname` with `--hostname` or
+`-n`, and `-help` with `--help` or `-h`. The Makefile installs `ts-unplug` and
 `ts-unplug-proxy` as symlinks to `ts-plug`. Scripts can switch to
 `ts-plug unplug` and `ts-plug proxy` without changing the remaining arguments.
 If your child command is named `proxy`, `unplug`, `help` or `version`, put

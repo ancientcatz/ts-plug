@@ -20,7 +20,7 @@ func Run(ctx context.Context, args []string) error {
 	fs := cli.Flags("ts-plug unplug --dir PATH [--port PORT] HOST[:PORT]")
 	var opts node.Options
 	opts.Flags(fs, "tsunplug", "")
-	port := fs.Int("port", 80, "local HTTP port")
+	port := fs.IntP("port", "p", 80, "local HTTP port")
 	if err := cli.Parse(fs, args); err != nil {
 		return err
 	}

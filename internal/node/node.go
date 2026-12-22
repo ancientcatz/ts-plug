@@ -22,8 +22,8 @@ type Options struct {
 }
 
 func (o *Options) Flags(fs *pflag.FlagSet, hostname, dir string) {
-	fs.StringVar(&o.Dir, "dir", dir, "directory for Tailscale state")
-	fs.StringVar(&o.Hostname, "hostname", hostname, "name on the tailnet")
+	fs.StringVarP(&o.Dir, "dir", "d", dir, "directory for Tailscale state")
+	fs.StringVarP(&o.Hostname, "hostname", "n", hostname, "name on the tailnet")
 	fs.BoolVar(&o.logout, "logout-on-exit", false, "log this node out of Tailscale on shutdown")
 	fs.Func("advertise-tags", "comma-separated Tailscale tags (tag:web,tag:dev)", func(value string) error {
 		for tag := range strings.SplitSeq(value, ",") {
@@ -34,7 +34,7 @@ func (o *Options) Flags(fs *pflag.FlagSet, hostname, dir string) {
 		}
 		return nil
 	})
-	fs.BoolVar(&o.Debug, "debug-tsnet", false, "log tsnet debug messages")
+	fs.BoolVarP(&o.Debug, "debug-tsnet", "D", false, "log tsnet debug messages")
 }
 
 func (o Options) Start(ctx context.Context) (*tsnet.Server, *ipnstate.Status, error) {

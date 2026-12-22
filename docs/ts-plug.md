@@ -36,17 +36,17 @@ Everything after `--` is treated as the command to run.
 
 Run a Python HTTP server on your tailnet:
 ```sh
-ts-plug -hostname myserver -- python -m http.server 8080
+ts-plug --hostname myserver -- python -m http.server 8080
 ```
 
 Run a Node.js app:
 ```sh
-ts-plug -hostname api -- node server.js
+ts-plug --hostname api -- node server.js
 ```
 
 Run a Go server:
 ```sh
-ts-plug -hostname webapp -- go run main.go
+ts-plug --hostname webapp -- go run main.go
 ```
 
 ## How It Works
@@ -88,15 +88,15 @@ ts-plug:
 
 ### Network
 
-- `-hostname` / `-hn` - Hostname on your tailnet (default: "tsmultiplug")
+- `--hostname` / `-n` - Hostname on your tailnet (default: "tsmultiplug")
   ```sh
-  ts-plug -hostname myapp -- python app.py
+  ts-plug --hostname myapp -- python app.py
   # Access at: https://myapp.tailnet-name.ts.net
   ```
 
-- `-dir` - Directory to store Tailscale state (default: ".data")
+- `--dir` - Directory to store Tailscale state (default: ".data")
   ```sh
-  ts-plug -dir /var/lib/tsplug -hostname api -- ./server
+  ts-plug --dir /var/lib/tsplug --hostname api -- ./server
   ```
 
 ### Listeners
@@ -107,52 +107,52 @@ Specify a mapping such as `--http-port 80:8080` to serve only HTTP.
 
 #### HTTP
 
-- `-http` - Enable HTTP listener (default port mapping: 80:8080)
+- `--http` - Enable HTTP listener (default port mapping: 80:8080)
   ```sh
   # Enable HTTP, proxy port 80 to localhost:8080
-  ts-plug -http -hostname web -- python -m http.server 8080
+  ts-plug --http --hostname web -- python -m http.server 8080
   ```
 
-- `-http-port` - Customize HTTP port mapping
+- `--http-port` - Customize HTTP port mapping
   ```sh
   # Listen on port 8000, proxy to localhost:3000
-  ts-plug -http-port 8000:3000 -hostname web -- node server.js
+  ts-plug --http-port 8000:3000 --hostname web -- node server.js
 
   # Listen and proxy both on port 9000
-  ts-plug -http-port 9000 -hostname web -- ./server
+  ts-plug --http-port 9000 --hostname web -- ./server
   ```
 
 #### HTTPS
 
-- `-https` - Enable HTTPS listener (default port mapping: 443:8080)
+- `--https` - Enable HTTPS listener (default port mapping: 443:8080)
   ```sh
-  ts-plug -https -hostname secure -- python -m http.server 8080
+  ts-plug --https --hostname secure -- python -m http.server 8080
   ```
 
-- `-https-port` - Customize HTTPS port mapping
+- `--https-port` - Customize HTTPS port mapping
   ```sh
   # Listen on port 8443, proxy to localhost:3000
-  ts-plug -https-port 8443:3000 -hostname web -- node server.js
+  ts-plug --https-port 8443:3000 --hostname web -- node server.js
   ```
 
 #### DNS
 
-- `-dns` - Enable DNS listener (default port mapping: 53:53)
+- `--dns` - Enable DNS listener (default port mapping: 53:53)
   ```sh
-  ts-plug -dns -hostname dns -- pihole-FTL
+  ts-plug --dns --hostname dns -- pihole-FTL
   ```
 
-- `-dns-port` - Customize DNS port mapping
+- `--dns-port` - Customize DNS port mapping
   ```sh
   # Forward DNS from port 53 to localhost:5353
-  ts-plug -dns-port 53:5353 -hostname resolver -- dnsmasq
+  ts-plug --dns-port 53:5353 --hostname resolver -- dnsmasq
   ```
 
 ### Public Access
 
-- `-public` - Enable Tailscale Funnel for public HTTPS access
+- `--public` - Enable Tailscale Funnel for public HTTPS access
   ```sh
-  ts-plug -public -hostname demo -- python -m http.server 8080
+  ts-plug --public --hostname demo -- python -m http.server 8080
   # Now accessible from the public internet!
   ```
 
@@ -182,14 +182,14 @@ limit. See [node options](README.md#node-identity) for tags and logout.
 
 ### Debugging
 
-- `-log` - Set log level (debug, info, warn, error)
+- `--log` - Set log level (debug, info, warn, error)
   ```sh
-  ts-plug -log debug -hostname myapp -- node server.js
+  ts-plug --log debug --hostname myapp -- node server.js
   ```
 
-- `-debug-tsnet` - Enable verbose tsnet.Server logging
+- `--debug-tsnet` - Enable verbose tsnet.Server logging
   ```sh
-  ts-plug -debug-tsnet -hostname myapp -- ./server
+  ts-plug --debug-tsnet --hostname myapp -- ./server
   ```
 
 ## Advanced Usage
@@ -199,7 +199,7 @@ limit. See [node options](README.md#node-identity) for tags and logout.
 Enable multiple protocols simultaneously:
 ```sh
 # HTTP, HTTPS, and DNS
-ts-plug -http -https -dns -hostname multi -- ./server
+ts-plug --http --https --dns --hostname multi -- ./server
 ```
 
 ### Custom Port Mappings
@@ -207,9 +207,9 @@ ts-plug -http -https -dns -hostname multi -- ./server
 Map different ports for each protocol:
 ```sh
 ts-plug \
-  -http-port 80:3000 \
-  -https-port 443:3000 \
-  -hostname myapp \
+  --http-port 80:3000 \
+  --https-port 443:3000 \
+  --hostname myapp \
   -- node server.js
 ```
 
@@ -255,7 +255,7 @@ def whoami():
 
 ### Network Isolation
 
-Services are only accessible to devices on your tailnet (unless `-public` is used).
+Services are only accessible to devices on your tailnet (unless `--public` is used).
 
 ## Use Cases
 
@@ -263,7 +263,7 @@ Services are only accessible to devices on your tailnet (unless `-public` is use
 
 Share your dev server with teammates:
 ```sh
-ts-plug -hostname dev-alice -- npm run dev
+ts-plug --hostname dev-alice -- npm run dev
 # Tell your teammate to visit: https://dev-alice.tailnet.ts.net
 ```
 
@@ -271,7 +271,7 @@ ts-plug -hostname dev-alice -- npm run dev
 
 Test webhooks without ngrok:
 ```sh
-ts-plug -public -hostname webhook-test -- python webhook_server.py
+ts-plug --public --hostname webhook-test -- python webhook_server.py
 # Use the public URL in GitHub/Stripe/etc webhook settings
 ```
 
@@ -280,7 +280,7 @@ ts-plug -public -hostname webhook-test -- python webhook_server.py
 Use as an entrypoint to eliminate sidecar containers:
 ```dockerfile
 COPY ts-plug /usr/local/bin/
-ENTRYPOINT ["ts-plug", "-hostname", "myapp", "--"]
+ENTRYPOINT ["ts-plug", "--hostname", "myapp", "--"]
 CMD ["python", "app.py"]
 ```
 
@@ -291,9 +291,9 @@ See [docker.md](./docker.md) for detailed examples.
 Run Pi-hole with both DNS and HTTP:
 ```sh
 ts-plug \
-  -dns \
-  -http \
-  -hostname pihole \
+  --dns \
+  --http \
+  --hostname pihole \
   -- pihole-FTL
 ```
 
@@ -307,7 +307,7 @@ If you get "address already in use", another process is listening on the configu
 lsof -i :8080
 
 # Use a different port
-ts-plug -https-port 443:3000 -hostname myapp -- node server.js
+ts-plug --https-port 443:3000 --hostname myapp -- node server.js
 ```
 
 ### Connection Refused
@@ -315,38 +315,38 @@ ts-plug -https-port 443:3000 -hostname myapp -- node server.js
 If ts-plug can't connect to your server:
 1. Verify your server is listening on the correct port
 2. Make sure it's listening on `0.0.0.0` or `127.0.0.1`, not a specific IP
-3. Check logs with `-log debug`
+3. Check logs with `--log debug`
 
 ### Tailscale Authentication
 
 First run will prompt you to authenticate with Tailscale:
 ```sh
-ts-plug -hostname test -- python -m http.server 8080
+ts-plug --hostname test -- python -m http.server 8080
 # Follow the URL to authenticate
 ```
 
-State is saved in the `-dir` location (default: `.data/`)
+State is saved in the `--dir` location (default: `.data/`)
 
 ## Examples
 
 ### Next.js Development
 ```sh
-ts-plug -hostname nextjs-dev -https-port 443:3000 -- npm run dev
+ts-plug --hostname nextjs-dev --https-port 443:3000 -- npm run dev
 ```
 
 ### Django Application
 ```sh
-ts-plug -hostname django -https-port 443:8000 -- python manage.py runserver
+ts-plug --hostname django --https-port 443:8000 -- python manage.py runserver
 ```
 
 ### Static Site
 ```sh
-ts-plug -public -hostname my-site -- python -m http.server 8080
+ts-plug --public --hostname my-site -- python -m http.server 8080
 ```
 
 ### API with Custom Domain
 ```sh
-ts-plug -hostname api-v1 -https-port 443:5000 -- flask run
+ts-plug --hostname api-v1 --https-port 443:5000 -- flask run
 ```
 
 See also [local HTTP forwarding](ts-unplug.md) and [Docker examples](docker.md).

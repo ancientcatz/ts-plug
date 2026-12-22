@@ -27,12 +27,12 @@ make install
 ## Basic Usage
 
 ```sh
-ts-plug proxy -dir <state-dir> (-socks5 <listen:port> | -http <listen:port>) [options]
+ts-plug proxy --dir <state-dir> (--socks5 <listen:port> | --http <listen:port>) [options]
 ```
 
 Start a SOCKS5 proxy:
 ```sh
-ts-plug proxy -dir ./state -socks5 localhost:1080
+ts-plug proxy --dir ./state --socks5 localhost:1080
 curl --socks5-hostname localhost:1080 http://myserver.tailnet.ts.net
 ```
 
@@ -40,31 +40,31 @@ For SOCKS5, use `socks5h://` or `--socks5-hostname` so the client sends the host
 
 Start an HTTP proxy:
 ```sh
-ts-plug proxy -dir ./state -http localhost:8080
+ts-plug proxy --dir ./state --http localhost:8080
 curl -x http://localhost:8080 http://myserver.tailnet.ts.net
 ```
 
 Start both on different ports:
 ```sh
-ts-plug proxy -dir ./state -socks5 localhost:1080 -http localhost:8080
+ts-plug proxy --dir ./state --socks5 localhost:1080 --http localhost:8080
 ```
 
 Start both on the same port:
 ```sh
-ts-plug proxy -dir ./state -socks5 localhost:1080 -http localhost:1080
+ts-plug proxy --dir ./state --socks5 localhost:1080 --http localhost:1080
 ```
 
 ## Configuration Flags
 
 ### Required
 
-- `-dir` - Directory for tsnet server state
+- `--dir` - Directory for tsnet server state
   - Stores Tailscale authentication and connection state
-  - Example: `-dir ./state`, `-dir /var/lib/tsunplug-proxy`
+  - Example: `--dir ./state`, `--dir /var/lib/tsunplug-proxy`
 
 - At least one listener flag:
-  - `-socks5 <listen:port>` - Enable a SOCKS5 proxy listener
-  - `-http <listen:port>` - Enable an HTTP proxy listener
+  - `--socks5 <listen:port>` - Enable a SOCKS5 proxy listener
+  - `--http <listen:port>` - Enable an HTTP proxy listener
 
 ### Optional
 
@@ -74,12 +74,12 @@ exit node selection.
 
 - `-v` - Log proxy connections and proxy dials
   ```sh
-  ts-plug proxy -dir ./state -v -socks5 localhost:1080
+  ts-plug proxy --dir ./state -v --socks5 localhost:1080
   ```
 
 - `-vv` - Log proxy connections, proxy dials, and `tsnet.Server` debug info
   ```sh
-  ts-plug proxy -dir ./state -vv -socks5 localhost:1080
+  ts-plug proxy --dir ./state -vv --socks5 localhost:1080
   ```
 
 ## Examples
@@ -88,7 +88,7 @@ exit node selection.
 
 Use SOCKS5 hostname mode so the tailnet DNS name is sent to the proxy:
 ```sh
-ts-plug proxy -dir ./state -socks5 localhost:1080
+ts-plug proxy --dir ./state --socks5 localhost:1080
 curl --socks5-hostname localhost:1080 http://api-staging.tailnet.ts.net
 ```
 
@@ -100,7 +100,7 @@ ALL_PROXY=socks5h://localhost:1080 curl http://api-staging.tailnet.ts.net
 ### HTTP Proxy With curl
 
 ```sh
-ts-plug proxy -dir ./state -http localhost:8080
+ts-plug proxy --dir ./state --http localhost:8080
 curl -x http://localhost:8080 http://api-staging.tailnet.ts.net
 ```
 
@@ -113,7 +113,7 @@ curl -x http://localhost:8080 https://api-staging.tailnet.ts.net
 
 Start one or both proxy listeners:
 ```sh
-ts-plug proxy -dir ./state -socks5 localhost:1080 -http localhost:8080
+ts-plug proxy --dir ./state --socks5 localhost:1080 --http localhost:8080
 ```
 
 Configure your browser to use either SOCKS host `localhost:1080` or HTTP proxy `localhost:8080`.
@@ -132,7 +132,7 @@ This command does not implement proxy authentication. Do not bind it to a shared
 
 ### State Directory
 
-The `-dir` contains sensitive Tailscale credentials. Protect it appropriately:
+The `--dir` contains sensitive Tailscale credentials. Protect it appropriately:
 ```sh
 chmod 700 ./state
 ```
@@ -143,8 +143,8 @@ chmod 700 ./state
 
 At least one proxy listener is required:
 ```sh
-ts-plug proxy -dir ./state -socks5 localhost:1080
-ts-plug proxy -dir ./state -http localhost:8080
+ts-plug proxy --dir ./state --socks5 localhost:1080
+ts-plug proxy --dir ./state --http localhost:8080
 ```
 
 ### Tailnet DNS Does Not Resolve With SOCKS5
@@ -163,7 +163,7 @@ ALL_PROXY=socks5h://127.0.0.1:1080 curl http://myserver.tailnet.ts.net
 
 ```sh
 lsof -i :1080
-ts-plug proxy -dir ./state -socks5 localhost:1081
+ts-plug proxy --dir ./state --socks5 localhost:1081
 ```
 
 ### Can't Reach Remote Service

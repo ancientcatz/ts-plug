@@ -11,7 +11,11 @@ import (
 )
 
 func TestListenerOptions(t *testing.T) {
-	for _, input := range []string{"-hn web -http-port=80:9000 -dns --", "--hostname web --http-port 80:9000 --dns"} {
+	for _, input := range []string{
+		"-n web -H80:9000 -N=53",
+		"-nweb -H 80:9000 --dns --",
+		"--hostname web --http-port 80:9000 --dns",
+	} {
 		var opts options
 		want := []string{"app", "-hostname", "unchanged", "--", "-v"}
 		got, err := opts.parse(append(strings.Fields(input), want...))

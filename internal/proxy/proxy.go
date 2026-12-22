@@ -53,10 +53,9 @@ func Run(ctx context.Context, args []string) error {
 	fs := cli.Flags("ts-plug proxy --dir PATH [--socks5 ADDR] [--http ADDR]")
 	var opts node.Options
 	opts.Flags(fs, "tsunplug-proxy", "")
-	verbose := fs.Bool("v", false, "log proxy connections")
-	debug := fs.Bool("vv", false, "log proxy connections and tsnet debug messages")
-	socks := fs.String("socks5", "", "SOCKS5 listen address")
-	httpAddr := fs.String("http", "", "HTTP proxy listen address")
+	verbose := fs.CountP("verbose", "v", "log proxy connections (-vv includes tsnet logs)")
+	socks := fs.StringP("socks5", "s", "", "SOCKS5 listen address")
+	httpAddr := fs.StringP("http", "H", "", "HTTP proxy listen address")
 	noExitNode := fs.Bool("disable-exit-node", false, "disable automatic exit node selection")
 	if err := cli.Parse(fs, args); err != nil {
 		return err
@@ -70,8 +69,8 @@ func Run(ctx context.Context, args []string) error {
 	if fs.NArg() != 0 {
 		return errors.New("proxy clients supply the destination")
 	}
-	opts.Debug = opts.Debug || *debug
-	verboseProxy := *verbose || *debug
+	opts.Debug = opts.Debug || *verbose >= 2
+	verboseProxy := *verbose > 0
 	if verboseProxy {
 		slog.SetDefault(slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelDebug})))
 	}

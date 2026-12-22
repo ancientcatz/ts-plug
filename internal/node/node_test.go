@@ -14,7 +14,7 @@ func TestNodeFlags(t *testing.T) {
 	if opts.logout || len(opts.tags) != 0 {
 		t.Fatal("expected persistent login and no tags by default")
 	}
-	if err := cli.Parse(fs, []string{"-advertise-tags", "tag:web,tag:ci", "--logout-on-exit"}); err != nil {
+	if err := cli.Parse(fs, []string{"--advertise-tags", "tag:web,tag:ci", "--logout-on-exit"}); err != nil {
 		t.Fatal(err)
 	}
 	if !opts.logout || !slices.Equal(opts.tags, []string{"tag:web", "tag:ci"}) {

@@ -20,10 +20,10 @@ Examples for sharing a local service and reaching remote HTTP endpoints.
 
 ```sh
 # Expose remote auth service locally
-ts-plug unplug -dir ./state-auth -port 8001 auth-service.tailnet.ts.net &
+ts-plug unplug --dir ./state-auth --port 8001 auth-service.tailnet.ts.net &
 
 # Expose remote payment service locally
-ts-plug unplug -dir ./state-payment -port 8002 payment-service.tailnet.ts.net &
+ts-plug unplug --dir ./state-payment --port 8002 payment-service.tailnet.ts.net &
 
 # Run your service with local env vars
 export AUTH_URL=http://localhost:8001
@@ -31,7 +31,7 @@ export PAYMENT_URL=http://localhost:8002
 go run main.go &
 
 # Share your development service
-ts-plug -hostname orders-dev -- go run main.go
+ts-plug --hostname orders-dev -- go run main.go
 ```
 
 ### Mobile App Development
@@ -42,7 +42,7 @@ ts-plug -hostname orders-dev -- go run main.go
 
 ```sh
 # Start backend with ts-plug
-ts-plug -hostname mobile-api-dev -- npm run dev
+ts-plug --hostname mobile-api-dev -- npm run dev
 
 # Configure mobile app to use:
 # https://mobile-api-dev.tailnet.ts.net
@@ -61,11 +61,11 @@ ts-plug -hostname mobile-api-dev -- npm run dev
 
 **Scenario:** Testing GitHub/Stripe/Twilio webhooks locally.
 
-**Solution:** Use ts-plug with `-public` flag:
+**Solution:** Use ts-plug with `--public` flag:
 
 ```sh
 # Start your webhook handler
-ts-plug -public -hostname webhook-test -- python webhook_server.py
+ts-plug --public --hostname webhook-test -- python webhook_server.py
 
 # Copy the public URL and paste into webhook settings
 # https://webhook-test.tailnet.ts.net
@@ -86,7 +86,7 @@ ts-plug -public -hostname webhook-test -- python webhook_server.py
 
 ```sh
 # Make staging API available at localhost
-ts-plug unplug -dir ./state -port 8080 api-staging.tailnet.ts.net
+ts-plug unplug --dir ./state --port 8080 api-staging.tailnet.ts.net
 
 # Run tests pointing to localhost
 API_URL=http://localhost:8080 npm run test:e2e
@@ -105,7 +105,7 @@ API_URL=http://localhost:8080 npm run test:e2e
 
 ```sh
 # Proxy remote service
-ts-plug unplug -dir ./state -port 8080 service-under-test.tailnet.ts.net
+ts-plug unplug --dir ./state --port 8080 service-under-test.tailnet.ts.net
 
 # Run load tests against localhost
 ab -n 10000 -c 100 http://localhost:8080/api/endpoint
@@ -130,7 +130,7 @@ COPY . .
 COPY --from=ghcr.io/yourorg/ts-plug:latest /ts-plug /usr/local/bin/
 
 # Use ts-plug as entrypoint
-ENTRYPOINT ["ts-plug", "-hostname", "myapp", "-dir", "/var/lib/tsplug", "--"]
+ENTRYPOINT ["ts-plug", "--hostname", "myapp", "--dir", "/var/lib/tsplug", "--"]
 CMD ["npm", "start"]
 ```
 
@@ -162,13 +162,13 @@ volumes:
 
 ```sh
 # Pi-hole
-ts-plug -dns -http -hostname pihole -- pihole-FTL
+ts-plug --dns --http --hostname pihole -- pihole-FTL
 
 # Jellyfin media server
-ts-plug -hostname jellyfin -https-port 443:8096 -- jellyfin
+ts-plug --hostname jellyfin --https-port 443:8096 -- jellyfin
 
 # Home Assistant
-ts-plug -hostname homeassistant -https-port 443:8123 -- hass
+ts-plug --hostname homeassistant --https-port 443:8123 -- hass
 ```
 
 **Benefits:**
@@ -180,11 +180,11 @@ ts-plug -hostname homeassistant -https-port 443:8123 -- hass
 
 **Scenario:** Share a demo with a client without deployment.
 
-**Solution:** Use ts-plug with `-public`:
+**Solution:** Use ts-plug with `--public`:
 
 ```sh
 # Start demo environment
-ts-plug -public -hostname demo-acme-corp -- npm start
+ts-plug --public --hostname demo-acme-corp -- npm start
 
 # Share URL with client (no Tailscale required)
 # https://demo-acme-corp.tailnet.ts.net
@@ -200,7 +200,7 @@ ts-plug -public -hostname demo-acme-corp -- npm start
 
 ```sh
 # Developer runs their branch
-ts-plug -hostname feature-xyz-alice -- npm run dev
+ts-plug --hostname feature-xyz-alice -- npm run dev
 
 # Reviewer accesses in browser
 # https://feature-xyz-alice.tailnet.ts.net
@@ -216,13 +216,13 @@ ts-plug -hostname feature-xyz-alice -- npm run dev
 
 ```sh
 # Frontend developer
-ts-plug -hostname frontend-bob -http-port 80:3000 -https-port 443:3000 -- npm run dev
+ts-plug --hostname frontend-bob --http-port 80:3000 --https-port 443:3000 -- npm run dev
 
 # Backend developer uses ts-plug unplug to access Bob's frontend
-ts-plug unplug -dir ./state -port 3000 frontend-bob.tailnet.ts.net:80
+ts-plug unplug --dir ./state --port 3000 frontend-bob.tailnet.ts.net:80
 
 # Backend developer exposes API
-ts-plug -hostname api-carol -- go run main.go
+ts-plug --hostname api-carol -- go run main.go
 ```
 
 ### Pair Programming Across Locations
@@ -233,7 +233,7 @@ ts-plug -hostname api-carol -- go run main.go
 
 ```sh
 # Host runs server
-ts-plug -hostname pairing-session -- bundle exec rails server
+ts-plug --hostname pairing-session -- bundle exec rails server
 
 # Participant accesses same server
 # Both see changes in real-time
@@ -249,13 +249,13 @@ ts-plug -hostname pairing-session -- bundle exec rails server
 
 ```sh
 # Access AWS service
-ts-plug unplug -dir ./state-aws -port 8001 aws-api.tailnet.ts.net &
+ts-plug unplug --dir ./state-aws --port 8001 aws-api.tailnet.ts.net &
 
 # Access GCP service
-ts-plug unplug -dir ./state-gcp -port 8002 gcp-api.tailnet.ts.net &
+ts-plug unplug --dir ./state-gcp --port 8002 gcp-api.tailnet.ts.net &
 
 # Access on-prem service
-ts-plug unplug -dir ./state-onprem -port 8003 onprem-api.tailnet.ts.net &
+ts-plug unplug --dir ./state-onprem --port 8003 onprem-api.tailnet.ts.net &
 
 # Your app sees everything as localhost
 export AWS_API=http://localhost:8001
@@ -272,10 +272,10 @@ export ONPREM_API=http://localhost:8003
 
 ```sh
 # On Raspberry Pi
-ts-plug -hostname sensor-living-room -- python sensor.py
+ts-plug --hostname sensor-living-room -- python sensor.py
 
 # On another Pi
-ts-plug -hostname sensor-garage -- python sensor.py
+ts-plug --hostname sensor-garage -- python sensor.py
 
 # Access all sensors from central dashboard
 # No complex networking, no public IPs
@@ -289,9 +289,9 @@ Run each service with its own Tailscale identity:
 
 ```sh
 # Each service exposes itself with ts-plug
-ts-plug -hostname service-a -- ./service-a
-ts-plug -hostname service-b -- ./service-b
-ts-plug -hostname service-c -- ./service-c
+ts-plug --hostname service-a -- ./service-a
+ts-plug --hostname service-b -- ./service-b
+ts-plug --hostname service-c -- ./service-c
 
 # Services discover each other via Tailscale DNS
 curl https://service-b.tailnet.ts.net/api
@@ -309,16 +309,16 @@ curl https://service-b.tailnet.ts.net/api
 
 **Old monolith:**
 ```sh
-ts-plug -hostname legacy-monolith -http -- ./monolith
+ts-plug --hostname legacy-monolith --http -- ./monolith
 ```
 
 **New microservices consume monolith:**
 ```sh
 # New service uses ts-plug unplug to access old monolith
-ts-plug unplug -dir ./state -port 8080 legacy-monolith.tailnet.ts.net
+ts-plug unplug --dir ./state --port 8080 legacy-monolith.tailnet.ts.net
 
 # New service exposes itself
-ts-plug -hostname new-service -- ./new-service
+ts-plug --hostname new-service -- ./new-service
 ```
 
 **Frontend can use both during migration:**
@@ -362,7 +362,7 @@ Share access temporarily without changing firewall rules:
 
 ```sh
 # Start service with ts-plug
-ts-plug -public -hostname temp-demo -- python -m http.server 8080
+ts-plug --public --hostname temp-demo -- python -m http.server 8080
 
 # Share URL with external user
 # When done, stop ts-plug

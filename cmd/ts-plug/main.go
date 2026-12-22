@@ -39,7 +39,7 @@ func dispatch(name string, args []string) (string, []string) {
 	switch args[0] {
 	case "unplug", "proxy", "help", "version":
 		return args[0], args[1:]
-	case "--version":
+	case "--version", "-V":
 		return "version", args[1:]
 	}
 	return "", args

@@ -1,6 +1,6 @@
 # Fake DNS Resolver for Testing
 
-A simple DNS server that responds to all queries with fixed values. Useful for testing `ts-plug -dns`.
+A simple DNS server that responds to all queries with fixed values. Useful for testing `ts-plug --dns`.
 
 ## Supported Record Types
 
@@ -38,7 +38,7 @@ Available flags:
 1. Start the fake DNS resolver on a local port:
 
    ```bash
-   go run ./cmd/ts-plug -dns -- go run cmd/examples/resolver/resolver.go
+   go run ./cmd/ts-plug --dns -- go run cmd/examples/resolver/resolver.go
    ```
 
 2. From another machine on your tailnet, test DNS queries:
