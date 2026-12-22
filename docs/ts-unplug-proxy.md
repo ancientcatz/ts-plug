@@ -1,22 +1,22 @@
-# ts-unplug-proxy Guide
+# ts-plug proxy Guide
 
-**ts-unplug-proxy** runs local SOCKS5 and/or HTTP proxies that dial requested destinations through a `tsnet.Server`.
+**ts-plug proxy** runs local SOCKS5 and/or HTTP proxies that dial requested destinations through a `tsnet.Server`.
 
 ## Overview
 
-ts-unplug-proxy allows you to:
+ts-plug proxy allows you to:
 - Use one local proxy process for many tailnet services
 - Let proxy-aware tools choose the remote hostname and port
 - Resolve tailnet hostnames through Tailscale status/DNS instead of local DNS
 - Avoid running one fixed local port mapping per remote service
 
-This differs from `ts-unplug`, which maps one local TCP port to one fixed remote target.
+This differs from `ts-plug unplug`, which maps one local HTTP port to one fixed remote target.
 
 ## Installation
 
 Build from source:
 ```sh
-make ts-unplug-proxy
+make ts-plug
 ```
 
 Install to `$GOPATH/bin`:
@@ -27,12 +27,12 @@ make install
 ## Basic Usage
 
 ```sh
-ts-unplug-proxy -dir <state-dir> (-socks5 <listen:port> | -http <listen:port>) [options]
+ts-plug proxy -dir <state-dir> (-socks5 <listen:port> | -http <listen:port>) [options]
 ```
 
 Start a SOCKS5 proxy:
 ```sh
-ts-unplug-proxy -dir ./state -socks5 localhost:1080
+ts-plug proxy -dir ./state -socks5 localhost:1080
 curl --socks5-hostname localhost:1080 http://myserver.tailnet.ts.net
 ```
 
@@ -40,18 +40,18 @@ For SOCKS5, use `socks5h://` or `--socks5-hostname` so the client sends the host
 
 Start an HTTP proxy:
 ```sh
-ts-unplug-proxy -dir ./state -http localhost:8080
+ts-plug proxy -dir ./state -http localhost:8080
 curl -x http://localhost:8080 http://myserver.tailnet.ts.net
 ```
 
 Start both on different ports:
 ```sh
-ts-unplug-proxy -dir ./state -socks5 localhost:1080 -http localhost:8080
+ts-plug proxy -dir ./state -socks5 localhost:1080 -http localhost:8080
 ```
 
 Start both on the same port:
 ```sh
-ts-unplug-proxy -dir ./state -socks5 localhost:1080 -http localhost:1080
+ts-plug proxy -dir ./state -socks5 localhost:1080 -http localhost:1080
 ```
 
 ## Configuration Flags
@@ -68,14 +68,18 @@ ts-unplug-proxy -dir ./state -socks5 localhost:1080 -http localhost:1080
 
 ### Optional
 
+See [node options](README.md#node-identity) for tags and logout. The default
+hostname is `tsunplug-proxy`. Use `--disable-exit-node` to skip automatic
+exit node selection.
+
 - `-v` - Log proxy connections and proxy dials
   ```sh
-  ts-unplug-proxy -dir ./state -v -socks5 localhost:1080
+  ts-plug proxy -dir ./state -v -socks5 localhost:1080
   ```
 
 - `-vv` - Log proxy connections, proxy dials, and `tsnet.Server` debug info
   ```sh
-  ts-unplug-proxy -dir ./state -vv -socks5 localhost:1080
+  ts-plug proxy -dir ./state -vv -socks5 localhost:1080
   ```
 
 ## Examples
@@ -84,7 +88,7 @@ ts-unplug-proxy -dir ./state -socks5 localhost:1080 -http localhost:1080
 
 Use SOCKS5 hostname mode so the tailnet DNS name is sent to the proxy:
 ```sh
-ts-unplug-proxy -dir ./state -socks5 localhost:1080
+ts-plug proxy -dir ./state -socks5 localhost:1080
 curl --socks5-hostname localhost:1080 http://api-staging.tailnet.ts.net
 ```
 
@@ -96,7 +100,7 @@ ALL_PROXY=socks5h://localhost:1080 curl http://api-staging.tailnet.ts.net
 ### HTTP Proxy With curl
 
 ```sh
-ts-unplug-proxy -dir ./state -http localhost:8080
+ts-plug proxy -dir ./state -http localhost:8080
 curl -x http://localhost:8080 http://api-staging.tailnet.ts.net
 ```
 
@@ -109,42 +113,10 @@ curl -x http://localhost:8080 https://api-staging.tailnet.ts.net
 
 Start one or both proxy listeners:
 ```sh
-ts-unplug-proxy -dir ./state -socks5 localhost:1080 -http localhost:8080
+ts-plug proxy -dir ./state -socks5 localhost:1080 -http localhost:8080
 ```
 
 Configure your browser to use either SOCKS host `localhost:1080` or HTTP proxy `localhost:8080`.
-
-## How It Works
-
-```
-┌─────────────────────────────────────────────────────────┐
-│  Your Local Machine                                     │
-│                                                         │
-│  ┌──────────────┐   SOCKS5/HTTP    ┌────────────────┐   │
-│  │ Your App     │ ───────────────> │ ts-unplug-     │   │
-│  │              │                  │ proxy          │   │
-│  └──────────────┘                  └───────┬────────┘   │
-│                                            │            │
-└────────────────────────────────────────────┼────────────┘
-                                             │ Tailscale
-                                             │
-┌────────────────────────────────────────────┼────────────┐
-│  Tailnet                                   │            │
-│                                    ┌───────▼────────┐   │
-│                                    │ Remote Service │   │
-│                                    └────────────────┘   │
-└─────────────────────────────────────────────────────────┘
-```
-
-ts-unplug-proxy:
-1. Connects a `tsnet.Server` to your tailnet
-2. Listens locally for SOCKS5 and/or HTTP proxy connections
-3. Receives each requested destination from the proxy client
-4. Resolves MagicDNS peer names from Tailscale status, including short names like `sippy`
-5. Falls back to Tailscale DNS via `LocalClient.QueryDNS` for other DNS records
-6. Falls back to normal `tsnet.Server.Dial` for non-tailnet public names such as `www.google.ca`
-7. Dials resolved IPs with `tsnet.Server.Dial`
-8. Relays traffic between the client and the destination
 
 The proxy does not use the local OS resolver for tailnet hostnames received from SOCKS5 or HTTP proxy clients. Public names may use the normal resolver path inside `tsnet.Server.Dial`, which is necessary for general internet egress.
 
@@ -171,8 +143,8 @@ chmod 700 ./state
 
 At least one proxy listener is required:
 ```sh
-ts-unplug-proxy -dir ./state -socks5 localhost:1080
-ts-unplug-proxy -dir ./state -http localhost:8080
+ts-plug proxy -dir ./state -socks5 localhost:1080
+ts-plug proxy -dir ./state -http localhost:8080
 ```
 
 ### Tailnet DNS Does Not Resolve With SOCKS5
@@ -191,7 +163,7 @@ ALL_PROXY=socks5h://127.0.0.1:1080 curl http://myserver.tailnet.ts.net
 
 ```sh
 lsof -i :1080
-ts-unplug-proxy -dir ./state -socks5 localhost:1081
+ts-plug proxy -dir ./state -socks5 localhost:1081
 ```
 
 ### Can't Reach Remote Service
@@ -203,6 +175,6 @@ ts-unplug-proxy -dir ./state -socks5 localhost:1081
 
 ## See Also
 
-- [ts-unplug Guide](./ts-unplug.md) - Fixed local port mapping to a tailnet service
+- [ts-plug unplug Guide](./ts-unplug.md) - Fixed local port mapping to a tailnet service
 - [ts-plug Guide](./ts-plug.md) - Expose local services to your tailnet
 - [Main README](../README.md) - Quick start guide

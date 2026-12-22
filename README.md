@@ -1,104 +1,55 @@
-> [!WARNING]
-> Lots of Work in Progress stuff here!
+# ts-plug
 
-# What's in this repo?
+Share a local service on your Tailscale network, reach a remote HTTP service
+on localhost, or run a SOCKS5 or HTTP proxy. All three use the same executable.
 
-One-liner tools to expose things to/from your tailnet!
+Build with Go 1.27.4 or later. Run `make` to put the executable and examples
+in `build/`, or `make install` to install into `$(go env GOPATH)/bin`.
 
-| Binary | Purpose | Use Case |
-|--------|---------|----------|
-| **ts-plug** | Expose localhost to your tailnet | Share your dev server to your tailnet, deploy without sidecars |
-| **ts-unplug** | Bring tailnet services to localhost | Access tailnet-based databases/APIs as if they were local |
-| **ts-unplug-proxy** | SOCKS5/HTTP proxy into your tailnet | Route proxy-aware clients to many tailnet services |
+## Share a service
 
-## Quick Start
-
-**Build:**
 ```sh
-make                    # Build all binaries
-make install            # Install to $GOPATH/bin
+ts-plug --hostname myapp -- python -m http.server 8080 --bind 127.0.0.1
 ```
 
-**ts-plug** - Share a local service:
+Follow the login link on first use. With HTTPS enabled for your tailnet,
+open the URL that ts-plug prints. By default it forwards port 443 to
+localhost:8080. Everything after `--` belongs to the child process.
+
+## Reach one HTTP service
+
 ```sh
-./build/ts-plug -hostname myapp -- python -m http.server 8080
-# Access at https://myapp.tailnet-name.ts.net
+ts-plug unplug --dir ./state-api --port 8080 api.example.ts.net:8000
+curl http://localhost:8080/health
 ```
 
-**ts-unplug** - Access a remote service:
+## Reach multiple destinations
+
 ```sh
-./build/ts-unplug -dir ./state -port 8080 api.tailnet-name.ts.net
-# Access at http://localhost:8080
+ts-plug proxy --dir ./state-proxy --socks5 localhost:1080 --http localhost:8080
+curl --socks5-hostname localhost:1080 http://api.example.ts.net/
+curl -x http://localhost:8080 http://api.example.ts.net/
 ```
 
-**ts-unplug-proxy** - Route proxy-aware clients into your tailnet:
-```sh
-./build/ts-unplug-proxy -dir ./state -socks5 localhost:1080 -http localhost:8080
-curl --socks5-hostname localhost:1080 http://api.tailnet-name.ts.net
-curl -x http://localhost:8080 http://api.tailnet-name.ts.net
-```
+Keep the listeners on loopback unless you control who can reach them.
+The proxy has no client authentication.
 
-## Key Features
+## Existing installations
 
-**ts-plug** automatically:
-- Starts your upstream server
-- Joins your tailnet with TLS and DNS
-- Reverse proxies to localhost:8080
-- Optional public access with `-public`
-- Supports HTTP, HTTPS, and DNS protocols
+Single-dash flags still work. The Makefile installs `ts-unplug` and
+`ts-unplug-proxy` as symlinks to `ts-plug`. Scripts can switch to
+`ts-plug unplug` and `ts-plug proxy` without changing the remaining arguments.
+If your child command is named `proxy`, `unplug`, `help` or `version`, put
+`--` before it.
 
-**ts-unplug** provides:
-- Reverse proxy from tailnet to localhost
-- Access to services requiring localhost URLs
-- Simple port mapping
+Run `ts-plug help`, `ts-plug help unplug` or `ts-plug help proxy` for options.
+The [guides](docs/) cover state, port mappings, DNS, Funnel and Docker.
 
-**ts-unplug-proxy** provides:
-- Local SOCKS5 and HTTP proxies into the tailnet
-- One proxy for multiple tailnet destinations
-- Optional shared listener port for SOCKS5 and HTTP
+## Development
 
-## Examples
+`make test` runs the race detector, Go vet and Staticcheck. Install Staticcheck
+with `go install honnef.co/go/tools/cmd/staticcheck@v0.8.2` and put its bin
+directory on your PATH. Use `make linux` for amd64 and arm64, or `make darwin`
+for Apple silicon.
 
-Run servers in any language:
-```sh
-make examples
-
-# Try different languages with ts-plug
-./build/ts-plug -hn hello -- ./build/hello        # Go
-./build/ts-plug -hn hello -- cmd/examples/hello/hello.js   # Node
-./build/ts-plug -hn hello -- cmd/examples/hello/hello.py   # Python
-```
-
-See [cmd/examples/](./cmd/examples/) for more.
-
-## Docker Integration
-
-Use ts-plug as an entrypoint to eliminate sidecar containers:
-
-```dockerfile
-COPY ts-plug /usr/local/bin/
-ENTRYPOINT ["ts-plug", "-hostname", "myapp", "--"]
-CMD ["npm", "start"]
-```
-
-See [docker/](./docker/) for Pi-hole, Open WebUI, and Audiobookshelf examples.
-
-## Documentation
-
-- **[Complete Documentation](./docs/)** - Guides, use cases, and detailed examples
-- **[ts-plug Guide](./docs/ts-plug.md)** - Full ts-plug documentation
-- **[ts-unplug Guide](./docs/ts-unplug.md)** - Full ts-unplug documentation
-- **[ts-unplug-proxy Guide](./docs/ts-unplug-proxy.md)** - SOCKS5/HTTP proxy into your tailnet
-- **[Use Cases](./docs/use-cases.md)** - Real-world scenarios
-- **[Docker Guide](./docs/docker.md)** - Container integration
-
-**Quick help:**
-```sh
-./build/ts-plug -h
-./build/ts-unplug -h
-./build/ts-unplug-proxy -h
-```
-
-## License
-
-BSD-3-Clause - See [LICENSE](./LICENSE)
+[BSD-3-Clause license](LICENSE)

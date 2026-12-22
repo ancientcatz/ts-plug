@@ -101,7 +101,9 @@ ts-plug:
 
 ### Listeners
 
-By default, ts-plug enables HTTPS on port 443 proxying to localhost:8080.
+With no port mappings, ts-plug forwards HTTPS on port 443 to localhost:8080.
+The boolean flags `--http` and `--dns` add listeners alongside that default.
+Specify a mapping such as `--http-port 80:8080` to serve only HTTP.
 
 #### HTTP
 
@@ -159,6 +161,24 @@ By default, ts-plug enables HTTPS on port 443 proxying to localhost:8080.
   - Demo sites
   - Temporary public APIs
   - Sharing work with clients
+
+### Waiting for startup
+
+If a service takes time to start, check its health before joining the tailnet.
+
+```sh
+ts-plug --wait-for-upstream http://127.0.0.1:8080/health \
+  --wait-for-upstream-timeout 30s -- ./server
+```
+
+The first GET runs immediately. A 2xx response starts the node. Other
+responses, including redirects, cause another attempt after
+`--wait-for-upstream-period` (default 2s). The overall timeout defaults to
+zero, which waits until the check succeeds or the process stops.
+
+Once connected, `--dial-timeout` defaults to 2s, `--response-header-timeout`
+to 1s and `--idle-conn-timeout` to 0. Set any of these to 0 to disable that
+limit. See [node options](README.md#node-identity) for tags and logout.
 
 ### Debugging
 
@@ -329,19 +349,4 @@ ts-plug -public -hostname my-site -- python -m http.server 8080
 ts-plug -hostname api-v1 -https-port 443:5000 -- flask run
 ```
 
-## Comparison with ts-unplug
-
-| Feature | ts-plug | ts-unplug |
-|---------|---------|-----------|
-| Direction | Local → tailnet | tailnet → Local |
-| Use Case | Share local services | Access remote services |
-| Starts Process | Yes | No |
-| TLS | Automatic | Proxies existing |
-| Public Access | Optional | No |
-
-## See Also
-
-- [ts-unplug Guide](./ts-unplug.md) - Access remote services locally
-- [Use Cases](./use-cases.md) - Real-world patterns
-- [Docker Examples](./docker.md) - Container integration
-- [Main README](../README.md) - Quick start guide
+See also [local HTTP forwarding](ts-unplug.md) and [Docker examples](docker.md).

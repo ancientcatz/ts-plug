@@ -2,6 +2,21 @@
 
 Using ts-plug to eliminate Tailscale sidecar containers and simplify container networking.
 
+## Build the command image
+
+From the repository root, run:
+
+```sh
+make linux
+docker build -f docker/Dockerfile -t ts-plug:local .
+docker run --rm ts-plug:local version
+```
+
+The image uses `ts-plug` as its entrypoint. For example, run a proxy with
+`docker run --rm -it -v ts-state:/state -p 127.0.0.1:1080:1080 ts-plug:local proxy --dir /state --socks5 :1080`.
+Only attach trusted containers to that network. The proxy listens on all
+interfaces inside the container.
+
 ## Overview
 
 Traditional Tailscale container deployment requires either:
@@ -65,9 +80,9 @@ volumes:
 
 ```dockerfile
 # Build ts-plug
-FROM golang:1.21 AS tsplug-builder
+FROM golang:1.27.5 AS tsplug-builder
 WORKDIR /build
-RUN git clone https://github.com/tailscale/tsplug.git
+RUN git clone https://github.com/ancientcatz/ts-plug.git tsplug
 WORKDIR /build/tsplug
 RUN make ts-plug
 
