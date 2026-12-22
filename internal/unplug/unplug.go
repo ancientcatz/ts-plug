@@ -47,7 +47,7 @@ func Run(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	defer ts.Close()
+	defer opts.Close(ts)
 	ln, err := net.Listen("tcp", net.JoinHostPort("localhost", strconv.Itoa(*port)))
 	if err != nil {
 		return err

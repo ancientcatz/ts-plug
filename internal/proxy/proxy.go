@@ -79,7 +79,7 @@ func Run(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	defer ts.Close()
+	defer opts.Close(ts)
 	lc, err := ts.LocalClient()
 	if err != nil {
 		return err

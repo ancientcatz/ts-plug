@@ -143,7 +143,7 @@ func (o *options) serve(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	defer ts.Close()
+	defer o.Close(ts)
 	lc, err := ts.LocalClient()
 	if err != nil {
 		return err
