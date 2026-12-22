@@ -355,9 +355,6 @@ func magicDNSSuffixes(status *ipnstate.Status) []string {
 		return nil
 	}
 	var suffixes []string
-	if status.MagicDNSSuffix != "" {
-		suffixes = append(suffixes, status.MagicDNSSuffix)
-	}
 	if status.CurrentTailnet != nil && status.CurrentTailnet.MagicDNSSuffix != "" {
 		suffixes = append(suffixes, status.CurrentTailnet.MagicDNSSuffix)
 	}
@@ -505,7 +502,12 @@ func startHTTPProxy(listener net.Listener, dialer func(context.Context, string, 
 
 func httpProxyHandler(dialer func(context.Context, string, string) (net.Conn, error)) http.Handler {
 	proxy := &httputil.ReverseProxy{
-		Director: func(r *http.Request) {},
+		Rewrite: func(r *httputil.ProxyRequest) {
+			// The client supplies an absolute URL. Keep its destination intact.
+			if ip, _, err := net.SplitHostPort(r.In.RemoteAddr); err == nil {
+				r.Out.Header.Set("X-Forwarded-For", ip)
+			}
+		},
 		Transport: &http.Transport{
 			DialContext: dialer,
 		},
