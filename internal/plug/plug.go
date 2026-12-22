@@ -10,7 +10,6 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
-	"net/http/httputil"
 	"net/url"
 	"os"
 	"os/exec"
@@ -194,49 +193,22 @@ func (o *options) serveHTTP(ctx context.Context, ts *tsnet.Server, lc *local.Cli
 		return fmt.Errorf("listen on %s%s: %w", scheme, addr, err)
 	}
 	slog.Info("listening", "url", scheme+"://"+hostname+addr)
-	proxy := httputil.NewSingleHostReverseProxy(&url.URL{Scheme: "http", Host: fmt.Sprintf("localhost:%d", ports.Out)})
+	target := &url.URL{Scheme: "http", Host: fmt.Sprintf("localhost:%d", ports.Out)}
 	transport := &http.Transport{
 		DialContext:           (&net.Dialer{Timeout: o.dialTimeout}).DialContext,
 		ResponseHeaderTimeout: o.headerTimeout,
 		IdleConnTimeout:       o.idleTimeout,
 	}
 	defer transport.CloseIdleConnections()
+	proxy := serviceProxy(target, lc.WhoIs)
 	proxy.Transport = transport
-	server := &http.Server{Handler: createWhoisHandler(lc, proxy)}
+	server := &http.Server{Handler: proxy, ConnContext: clientContext}
 	stop := context.AfterFunc(ctx, func() { server.Close() })
 	defer stop()
 	if err := server.Serve(ln); !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}
 	return nil
-}
-
-// createWhoisHandler creates an HTTP handler that injects Tailscale user information
-func createWhoisHandler(lc *local.Client, proxy *httputil.ReverseProxy) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		var ul, dn, pp string
-
-		who, err := lc.WhoIs(r.Context(), r.RemoteAddr)
-		if err != nil {
-			slog.Error("whois lookup failed", "error", err, "remote", r.RemoteAddr)
-		} else if who.UserProfile != nil && who.UserProfile.LoginName != "tagged-devices" {
-			slog.Debug("set Tailscale-* headers",
-				slog.String("remote", r.RemoteAddr),
-				slog.String("id", who.UserProfile.ID.String()),
-			)
-
-			ul = who.UserProfile.LoginName
-			dn = who.UserProfile.DisplayName
-			pp = who.UserProfile.ProfilePicURL
-		}
-
-		// always populate the headers, even if blank for security reasons.
-		r.Header.Set("Tailscale-User-Login", ul)
-		r.Header.Set("Tailscale-User-Name", dn)
-		r.Header.Set("Tailscale-User-Profile-Pic", pp)
-
-		proxy.ServeHTTP(w, r)
-	}
 }
 
 type PortMapFlag struct {

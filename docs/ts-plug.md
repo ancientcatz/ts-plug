@@ -234,9 +234,21 @@ if os.getenv('TSPLUG_ACTIVE') == '1':
 
 ts-plug automatically provisions valid TLS certificates for your tailnet hostname. No configuration needed.
 
+### Client addresses
+
+The upstream sees a local TCP connection from ts-plug. Read
+`X-Forwarded-For` or `X-Real-IP` for the visitor's address. For public
+Funnel traffic, ts-plug gets this address from the Funnel connection.
+For direct connections it uses the tailnet peer's address.
+
+ts-plug replaces incoming forwarding headers and sets `X-Forwarded-Host`
+and `X-Forwarded-Proto` from the request. Only trust these headers if
+clients cannot bypass ts-plug and connect directly to your upstream.
+
 ### User Identity Headers
 
-When requests come through ts-plug, these headers are added:
+Public Funnel requests carry no Tailscale user identity. For direct
+tailnet requests, ts-plug adds these headers when it can identify a user:
 - `Tailscale-User-Login` - User's login email
 - `Tailscale-User-Name` - User's display name
 - `Tailscale-User-Profile-Pic` - URL to user's profile picture
