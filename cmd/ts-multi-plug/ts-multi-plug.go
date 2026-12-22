@@ -5,6 +5,7 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"flag"
 	"fmt"
@@ -322,35 +323,26 @@ func startDNSListener(ctx context.Context, ts *tsnet.Server, lc *local.Client, h
 	// Create upstream connection to localhost DNS
 	upstreamAddr := fmt.Sprintf("127.0.0.1:%d", portMap.Out)
 
-	// Buffer for DNS packets (DNS typically uses 512 bytes, but we'll support larger)
+	return forwardDNS(ctx, tsConn, func(query []byte, client net.Addr) {
+		handleDNSQuery(query, client, tsConn, upstreamAddr)
+	})
+}
+
+func forwardDNS(ctx context.Context, conn net.PacketConn, handle func([]byte, net.Addr)) error {
+	stop := context.AfterFunc(ctx, func() { conn.Close() })
+	defer stop()
+
 	buffer := make([]byte, 4096)
-
 	for {
-		select {
-		case <-ctx.Done():
-			return nil
-		default:
-			// Set read deadline to allow context cancellation
-			slog.Debug("Waiting for DNS query...") //"
-			tsConn.SetReadDeadline(time.Now().Add(1 * time.Second))
-
-			n, clientAddr, err := tsConn.ReadFrom(buffer)
-			slog.Debug("DNS query received", "client", clientAddr, "size", n)
-			if err != nil {
-				if netErr, ok := err.(net.Error); ok && netErr.Timeout() {
-					continue // timeout is expected, check context and retry
-				}
-				// Check if context was cancelled
-				if ctx.Err() != nil {
-					return nil
-				}
-				slog.Error("DNS read error", "error", err)
-				continue
+		n, client, err := conn.ReadFrom(buffer)
+		if err != nil {
+			if ctx.Err() != nil {
+				return nil
 			}
-
-			// Forward to upstream DNS server
-			go handleDNSQuery(buffer[:n], clientAddr, tsConn, upstreamAddr)
+			return fmt.Errorf("read DNS query: %w", err)
 		}
+		// The next read can overwrite the packet before the handler runs.
+		go handle(bytes.Clone(buffer[:n]), client)
 	}
 }
 
